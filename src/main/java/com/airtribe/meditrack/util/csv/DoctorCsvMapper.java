@@ -12,7 +12,8 @@ public class DoctorCsvMapper {
                 p[1],               // name (from Person)
                 Integer.parseInt(p[2]), // age (from Person)
                 p[3],               // specialization
-                p[4]                // phone (from Person)
+                p[4],
+                Integer.parseInt(p[5])// phone (from Person)
         );
     }
 
@@ -21,6 +22,7 @@ public class DoctorCsvMapper {
                 d.getName() + "," +
                 d.getAge() + "," +
                 d.getSpecialization() + "," +
-                d.getPhone();
+                d.getPhone()+ "," +
+                 d.getAmount();
     }
 }

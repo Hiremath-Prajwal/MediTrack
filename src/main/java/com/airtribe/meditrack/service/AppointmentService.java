@@ -2,9 +2,13 @@ package com.airtribe.meditrack.service;
 
 import com.airtribe.meditrack.entity.Appointment;
 import com.airtribe.meditrack.entity.Bill;
+import com.airtribe.meditrack.entity.Doctor;
+import com.airtribe.meditrack.entity.Patient;
 import com.airtribe.meditrack.exception.AppointmentNotFoundException;
+import com.airtribe.meditrack.exception.InvalidDataException;
 import com.airtribe.meditrack.util.CSVUtil;
 import com.airtribe.meditrack.util.DataStore;
+import com.airtribe.meditrack.util.DateUtil;
 import com.airtribe.meditrack.util.Validator;
 import com.airtribe.meditrack.util.csv.AppointmentCsvMapper;
 
@@ -16,7 +20,8 @@ public class AppointmentService {
 
     private final String csvPath = "data/appointments.csv";
     private DataStore<Appointment> appointmentStore = new DataStore<>();
-
+    DoctorService doctorService = new DoctorService();
+    PatientService patientService = new PatientService();
     public AppointmentService() {
         loadAppointments();
     }
@@ -36,8 +41,16 @@ public class AppointmentService {
 
     // ----------------- Existing Methods -----------------
 
-    public void addAppointment(Appointment a) {
+    public void addAppointment(Appointment a) throws AppointmentNotFoundException {
         Validator.validateAppointment(a);
+        //check weather time slot is matching or not
+
+        boolean flag = DateUtil.isAvailable(a.getDoctorId(), a.getDate(), a.getTime(), appointmentStore);
+
+        if(!flag){
+            throw new AppointmentNotFoundException("Appointment already exists at the time Slot, Date :" + a.getTime()+ a.getDate());
+        }
+
         appointmentStore.add(a.getId(), a);
         saveAppointments();
     }
@@ -89,10 +102,14 @@ public class AppointmentService {
         return a;
     }
 
-    public Bill generateBill(String appointmentId) throws AppointmentNotFoundException {
+    public Bill generateBill(String appointmentId) throws AppointmentNotFoundException , InvalidDataException {
         Appointment a = appointmentStore.findById(appointmentId);
         if (a == null) throw new AppointmentNotFoundException("Appointment not found: " + appointmentId);
-        double amount = 1000; // placeholder
+
+        Doctor d = doctorService.findById(a.getDoctorId());
+
+        Patient p = patientService.findById(a.getPatientId());
+        double amount = d.getAmount(); // placeholder
         double tax = amount * 0.05;
         return new Bill("BILL-" + appointmentId, appointmentId, amount, tax);
     }

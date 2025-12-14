@@ -2,11 +2,13 @@ package com.airtribe.meditrack.service;
 
 import com.airtribe.meditrack.entity.*;
 import com.airtribe.meditrack.exception.AppointmentNotFoundException;
+import com.airtribe.meditrack.exception.InvalidDataException;
 
 public class BillingService {
     private final DoctorService doctorService;
     private final PatientService patientService;
     private final AppointmentService appointmentService;
+
 
     public BillingService(DoctorService doctorService,
                           PatientService patientService,
@@ -16,16 +18,28 @@ public class BillingService {
         this.appointmentService = appointmentService;
     }
 
-    public BillSummary generateSummary(String appointmentId) throws AppointmentNotFoundException {
+
+
+
+    public BillSummary generateSummary(String appointmentId) throws AppointmentNotFoundException, InvalidDataException {
         Appointment a = appointmentService.findById(appointmentId);
-        if (a == null) throw new AppointmentNotFoundException("Appointment not found: " + appointmentId);
 
         Doctor d = doctorService.findById(a.getDoctorId());
+
         Patient p = patientService.findById(a.getPatientId());
 
+
+        double amount = d.getAmount();
+
+
+
         // derive amount; you can instead use appointmentService.generateBill(appointmentId)
-        double amount = 1000.0;
-        return new BillSummary(a.getId(), d != null ? d.getName() : "Unknown",
-                p != null ? p.getName() : "Unknown", amount);
+
+        return new BillSummary(
+                a.getId(),
+                d.getName(),
+                p.getName(),
+                amount
+        );
     }
 }
