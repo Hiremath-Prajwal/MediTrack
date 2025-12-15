@@ -1,6 +1,7 @@
 package com.airtribe.meditrack.service;
 
 import com.airtribe.meditrack.entity.Doctor;
+import com.airtribe.meditrack.exception.InvalidDataException;
 import com.airtribe.meditrack.util.CSVUtil;
 import com.airtribe.meditrack.util.DataStore;
 import com.airtribe.meditrack.util.Validator;
@@ -37,8 +38,19 @@ public class DoctorService {
         saveDoctors();
     }
 
-    public Doctor findById(String id) {
-        return doctorStore.findById(id);
+    public Doctor findById(String id) throws InvalidDataException {
+
+        Doctor doc = doctorStore.findById(id);
+
+        if (doc == null) {
+            throw new InvalidDataException(
+                    "Doctor not found with ID: " + id
+            );
+        }
+
+        return doc;
+
+
     }
 
     public void updateDoctor(Doctor d) {
